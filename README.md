@@ -4,10 +4,10 @@
 
 # Download
 
-**[Get the APK from the Releases page](https://github.com/daboynb/developer-verifier-placeholder/releases/latest)** — it is not in the file list above.
+**[Get the APK from the Releases page](../../releases/latest)** — it is not in the file list above.
 
 # Instructions
-1) Download the APK from the [Releases page](https://github.com/daboynb/developer-verifier-placeholder/releases/latest).
+1) Download the APK from the [Releases page](../../releases/latest).
 2) Install it.
 
 Enjoy!
@@ -99,13 +99,26 @@ adb shell cmd package install-existing com.google.android.verifier
 ## VirusTotal flags the APK
 
 Some engines report `Android.Riskware.Repack.*`. This is a false positive: the APK contains no code
-at all — just a manifest, see [`app/src/main/AndroidManifest.xml`](app/src/main/AndroidManifest.xml).
+at all — just a manifest, see [`AndroidManifest.xml`](AndroidManifest.xml).
 Heuristics fire because it declares a Google package name while being signed with a different key,
-which is precisely the point of a placeholder. Build it yourself if you prefer.
+which is precisely the point of a placeholder. [Build it yourself](#build) if you prefer.
+
+## Build
+
+You need a JDK and the Android SDK, with `ANDROID_HOME` pointing at the SDK. On Windows, use Git Bash.
+
+```
+sh build.sh
+```
+
+The APK is signed with your own debug key. To replace a placeholder signed with a different key,
+uninstall the old one first.
 
 # Changelog :
 
+- Unreleased (December 2026, ITESaurabh's fork): built with `aapt2` instead of Gradle. The APK no
+  longer bundles the Kotlin and AndroidX libraries, and shrinks from 1.5 MB to 8.5 KB.
 - v3000000000000: Initial release. `versionName` is `3000000000000` — it is a free-form string, so it
   can be arbitrarily large. `versionCode` stays at `2000000000`: it is a 32-bit integer, and
   [the greatest value Google Play allows is 2100000000](https://developer.android.com/studio/publish/versioning).
-  The `versionCode` is what actually blocks the update.
+  The signature mismatch is what blocks the update.

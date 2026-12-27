@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.google.android.verifier"
+    android:versionCode="2000000000"
+    android:versionName="3000000000000">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <!-- Without hasCode="false", Android rejects an APK that has no classes.dex. -->
+    <application
+        android:hasCode="false"
+        android:label="Verifier placeholder" />
+</manifest>
