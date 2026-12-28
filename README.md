@@ -56,7 +56,7 @@ people get stuck with `Failure [not installed for 0]`.
 **`Success`** → the Verifier was an ordinary updatable app and is now really gone. Install the placeholder:
 
 ```
-adb install -r -d developer-verifier-v3000000000000.apk
+adb install -r -d developer-verifier-v3000000000001.apk
 ```
 
 **Anything other than `Success`, while step 1 still lists the package** → the Verifier is
@@ -111,13 +111,16 @@ You need a JDK and the Android SDK, with `ANDROID_HOME` pointing at the SDK. On 
 sh build.sh
 ```
 
-The APK is signed with your own debug key. To replace a placeholder signed with a different key,
-uninstall the old one first.
+The APK is signed with your own debug key, or with the key in `KEYSTORE_FILE` and `KEYSTORE_PASSWORD` if
+you set them. To replace a placeholder signed with a different key, uninstall the old one first.
 
 # Changelog :
 
-- Unreleased (December 2026, ITESaurabh's fork): built with `aapt2` instead of Gradle. The APK no
-  longer bundles the Kotlin and AndroidX libraries, and shrinks from 1.5 MB to 8.5 KB.
+- v3000000000001: Built with `aapt2` instead of Gradle. The APK no longer bundles the Kotlin and AndroidX
+  libraries, and shrinks from 1.5 MB to 12.6 KB.
+  Signed with a new, permanent key: uninstall the previous version before installing this one. If you
+  already have the placeholder you can keep it, it blocks the app just as well.
+  Thanks to [s1204IT](https://github.com/s1204IT) and [ITESaurabh](https://github.com/ITESaurabh).
 - v3000000000000: Initial release. `versionName` is `3000000000000` — it is a free-form string, so it
   can be arbitrarily large. `versionCode` stays at `2000000000`: it is a 32-bit integer, and
   [the greatest value Google Play allows is 2100000000](https://developer.android.com/studio/publish/versioning).

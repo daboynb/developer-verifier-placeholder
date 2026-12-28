@@ -1,15 +1,19 @@
 #!/bin/sh
 # Needs ANDROID_HOME and a JDK. On Windows, run it from Git Bash.
+# Signs with the debug key unless KEYSTORE_FILE and KEYSTORE_PASSWORD are set.
 set -eu
 cd "$(dirname "$0")"
 
-apk=developer-verifier-v3000000000000.apk
-keystore=$HOME/.android/debug.keystore
-tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-platform=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -n 1)
+version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
+apk=developer-verifier-v$version.apk
+keystore=${KEYSTORE_FILE:-$HOME/.android/debug.keystore}
+export KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD:-android}"
+# Latest stable versions only: previews have a suffix, such as android-37.2-beta2.
+tools=$(ls -d "$ANDROID_HOME"/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -n 1)
+platform=$(ls -d "$ANDROID_HOME"/platforms/android-* | grep -E '/android-[0-9.]+$' | sort -V | tail -n 1)
 
 # CI runners have no debug key, so create the one Android Studio would.
-if [ ! -f "$keystore" ]; then
+if [ -z "${KEYSTORE_FILE:-}" ] && [ ! -f "$keystore" ]; then
     mkdir -p "$(dirname "$keystore")"
     keytool -genkeypair -keystore "$keystore" -storepass android -alias androiddebugkey \
         -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=Android Debug,O=Android,C=US"
@@ -20,10 +24,11 @@ fi
 rm unaligned.apk
 # The jar, because the apksigner wrapper is a .bat on Windows.
 java -jar "$tools/lib/apksigner.jar" sign --v4-signing-enabled false \
-    --ks "$keystore" --ks-pass pass:android "$apk"
+    --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD "$apk"
 
 # Fail if a dependency or any code ever finds its way back in.
-if unzip -l "$apk" | grep -E '\.(dex|so)$'; then
+contents=$(unzip -l "$apk")
+if echo "$contents" | grep -E '\.(dex|so)$'; then
     echo "error: $apk contains code" >&2
     exit 1
 fi

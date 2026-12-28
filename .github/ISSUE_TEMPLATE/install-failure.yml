@@ -49,7 +49,7 @@ body:
   - type: textarea
     attributes:
       label: Output of the install attempt
-      description: Full command and full error, e.g. `adb install -r -d developer-verifier-v3000000000000.apk`
+      description: Full command and full error, e.g. `adb install -r -d developer-verifier-v3000000000001.apk`
       render: shell
     validations:
       required: true
