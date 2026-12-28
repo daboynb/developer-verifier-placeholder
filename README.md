@@ -7,6 +7,9 @@
 **[Get the APK from the Releases page](../../releases/latest)** — it is not in the file list above.
 
 # Instructions
+Already have an older placeholder? You can keep it, it works the same. If you want the new one, uninstall the
+old one first: it was signed with a different key.
+
 1) Download the APK from the [Releases page](../../releases/latest).
 2) Install it.
 
@@ -21,8 +24,8 @@ Nearly every issue opened on this repo is the same one, in one of two shapes:
 - `App not installed as package conflicts with an existing package` — installing by tapping the APK
 - `INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.google.android.verifier signatures do not match newer version` — installing via adb
 
-Both mean the real Developer Verifier is still registered on your device. Android refuses to replace
-a package with one signed by a different key ([AOSP](https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/android/content/pm/PackageManager.java):
+Both mean that either the real Developer Verifier or a placeholder older than v3000000000001 is still on
+your device. Android refuses to replace a package with one signed by a different key ([AOSP](https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/android/content/pm/PackageManager.java):
 *"a previously installed package of the same name has a different signature than the new package"*).
 
 Whether this is fixable **depends on how the Verifier got onto your device**, and that differs
@@ -122,6 +125,6 @@ you set them. To replace a placeholder signed with a different key, uninstall th
   already have the placeholder you can keep it, it blocks the app just as well.
   Thanks to [s1204IT](https://github.com/s1204IT) and [ITESaurabh](https://github.com/ITESaurabh).
 - v3000000000000: Initial release. `versionName` is `3000000000000` — it is a free-form string, so it
-  can be arbitrarily large. `versionCode` stays at `2000000000`: it is a 32-bit integer, and
+  can be arbitrarily large. `versionCode` was `2000000000`: it is a 32-bit integer, and
   [the greatest value Google Play allows is 2100000000](https://developer.android.com/studio/publish/versioning).
   The signature mismatch is what blocks the update.
