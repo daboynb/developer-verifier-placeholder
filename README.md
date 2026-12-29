@@ -79,16 +79,29 @@ All of these are the same case. Android never actually deletes a system package:
 `installed=false` for the user and keeps the package record *and its original signature* in the
 package database ([AOSP `DeletePackageHelper`](https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/services/core/java/com/android/server/pm/DeletePackageHelper.java)).
 Any differently signed APK is rejected from then on. There is no way to install the placeholder without
-root in this case — please do not open an issue for this. You can try
-[disabling the Verifier](#fallback--disable-the-verifier) instead. On older builds (Android 13, e.g. OnePlus)
+root in this case — please do not open an issue for this. See
+[what you can do without root](#without-root) instead. On older builds (Android 13, e.g. OnePlus)
 the same package is usually an ordinary app and uninstalls cleanly, so it really does vary by device.
 
 Both outcomes have been reported on similar hardware, so do not assume from someone else's report:
 run the commands above on your own device.
 
-## Fallback — disable the Verifier
+## Without root
 
-If the Verifier is a system component and you don't have root, you can disable it instead of replacing it:
+If the Verifier is a system component and you don't have root, you can't install the placeholder, but you can
+still install apps from unverified developers. Google documents two ways ([FAQ](https://developer.android.com/developer-verification/guides/faq)):
+
+1. **Install with adb.** Apps installed with `adb install` don't need verification.
+2. **Use Google's advanced flow.** You set it up once in the phone's settings: turn on developer mode, restart,
+   wait one day and confirm. You can keep it on for 7 days or indefinitely.
+
+Try these first. The option below is less certain.
+
+### Fallback — disable the Verifier
+
+**This could make things worse:** Google doesn't document what happens to installs when the Verifier is
+disabled. Android treats a Verifier it can't reach as a [failed verification](https://developer.android.com/reference/android/content/pm/PackageInstaller#DEVELOPER_VERIFICATION_FAILED_REASON_UNKNOWN),
+and that can block the install. If installs stop working, undo it with the last command below.
 
 ```
 adb shell pm disable-user --user 0 com.google.android.verifier
@@ -99,7 +112,7 @@ The second command lists disabled packages: `com.google.android.verifier` should
 [reported to work](https://github.com/daboynb/developer-verifier-placeholder/issues/10) on a Nothing phone with
 Android 16, with two limits:
 
-- nobody has confirmed yet that it is enough once developer verification is enforced;
+- nobody has confirmed yet what it does once developer verification is enforced;
 - a system or Play update might enable the Verifier again, so repeat the second command now and then.
 
 To undo it:
